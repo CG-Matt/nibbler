@@ -1,0 +1,7 @@
+# Program to test the compilers ability to use different base numbers
+
+start:  ldi     -2
+        addi    0xA
+        subi    0b011
+        sto     5
+        ljmp    0b1111

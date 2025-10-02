@@ -1,0 +1,20 @@
+# File structre
+# Ignore all lines that begin with '#'
+# First 8 colums are for labels, must end with ':'
+# Next 4 columns are for instruction name
+# All instructions must be lowercase
+# Only decimal representation is supported at the moment
+# Next 4 columns must be empty
+# Next symbol treated as argument to instruction
+# Max 8 characters
+# Special instruction halt: In emulator triggers stop, when compiled, produces jmp 0
+
+start:  ldi     15
+        addi    1
+        jz      ahead
+        ldi     10
+
+ahead:  ldi     5
+        stc     2
+        jmp     start
+

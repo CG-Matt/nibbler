@@ -1,0 +1,13 @@
+# Program to test the CPUs ability to preserve the data at memory address 0b1110
+# Also tests ability to switch pages
+
+start:  ldi     2
+        sto     0b1110
+        ldi     1
+        sto     0b1111
+        ldi     5
+        sto     0
+        ldi     0
+        sto     0b1111
+        ldi     8
+        sto     0
