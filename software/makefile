@@ -1,7 +1,8 @@
-.PHONY: all cpu cemu mem-edit masm test clean
+.PHONY: all cpu cemu cemu-gui mem-edit masm test clean
 
 CC		= g++
 CFLAGS	= -Wall -Wextra -std=c++17 -Iinclude -Isrc/cemu-common -Isrc/common -Llib
+LDFLAGS	= -lraylib
 AR		= ar
 
 SRC_DIR	= src
@@ -11,15 +12,18 @@ INC_DIR	= include
 LIB_DIR	= lib
 
 SRC_CEMU		= $(wildcard $(SRC_DIR)/cemu/*.cpp)
+SRC_CEMU_GUI	= $(wildcard $(SRC_DIR)/cemu-gui/*.cpp)
 SRC_CEMU_COMMON	= $(wildcard $(SRC_DIR)/cemu-common/*.cpp)
 SRC_COMMON		= $(wildcard $(SRC_DIR)/common/*.cpp)
 SRC_MEM_EDIT	= $(wildcard $(SRC_DIR)/mem-edit/*.cpp)
 SRC_MASM		= $(wildcard $(SRC_DIR)/masm/*.cpp)
 SRC_TEST		= $(wildcard $(TST_DIR)/*.cpp)
 
+INC_CEMU_GUI	= $(wildcard $(SRC_DIR)/cemu-gui/*.hpp)
 INC_MASM		= $(wildcard $(SRC_DIR)/masm/*.hpp)
 INC_COMMON		= $(wildcard $(SRC_DIR)/common/*.hpp)
 
+# OBJ_CEMU		= $(patsubst $(SRC_DIR)/cemu/%.cpp,$(BLD_DIR)/%.o)
 OBJ_CEMU_COMMON	= $(patsubst $(SRC_DIR)/cemu-common/%.cpp,$(BLD_DIR)/cemu-common/%.o,$(SRC_CEMU_COMMON))
 OBJ_COMMON		= $(patsubst $(SRC_DIR)/common/%.cpp,$(BLD_DIR)/common/%.o,$(SRC_COMMON))
 
@@ -27,10 +31,11 @@ HEADERS			= $(wildcard $(INC_DIR)/*.hpp)
 CEMU_HEADERS	= $(wildcard $(SRC_DIR)/cemu-common/*.hpp)
 
 # All build target
-all: cpu cemu mem-edit masm test
+all: cpu cemu cemu-gui mem-edit masm test
 
 # Aliases for executable names
 cemu: $(BLD_DIR)/cemu
+cemu-gui: $(BLD_DIR)/cemu-gui
 cemu-common: $(OBJ_CEMU_COMMON)
 common: $(OBJ_COMMON)
 mem-edit: $(BLD_DIR)/mem-edit
@@ -56,6 +61,9 @@ $(BLD_DIR)/common/%.o: $(SRC_DIR)/common/%.cpp $(SRC_DIR)/common/%.hpp $(INC_DIR
 # Build targets for all binaries
 $(BLD_DIR)/cemu: $(SRC_CEMU) $(HEADERS) $(OBJ_CEMU_COMMON) $(OBJ_COMMON) cpu | $(BLD_DIR)
 	$(CC) $(CFLAGS) -o $@ $(SRC_CEMU) $(OBJ_CEMU_COMMON) $(OBJ_COMMON) -lcpu
+
+$(BLD_DIR)/cemu-gui: $(SRC_CEMU_GUI) $(OBJ_CEMU_COMMON) $(OBJ_COMMON) $(HEADERS) $(INC_CEMU_GUI) cpu | $(BLD_DIR)
+	$(CC) $(CFLAGS) -o $@ $(SRC_CEMU_GUI) $(OBJ_CEMU_COMMON) $(OBJ_COMMON) $(LDFLAGS) -lcpu
 
 $(BLD_DIR)/mem-edit: $(SRC_MEM_EDIT) $(HEADERS) $(OBJ_COMMON) | $(BLD_DIR)
 	$(CC) $(CFLAGS) -o $@ $(SRC_MEM_EDIT) $(OBJ_COMMON)
