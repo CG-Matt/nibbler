@@ -5,7 +5,7 @@
 #include <vector>
 #include "translations.hpp"
 #include "cpu.hpp"
-#include "mem_monitor.hpp"
+#include "memman.hpp"
 #include "string_parser.hpp"
 #include "defines.hpp"
 #include "fileio.hpp"
@@ -223,7 +223,7 @@ int main(int argc, char** argv)
 
     if(cmdline_args.mode == Mode::INVALID)
     {
-        fprintf(stderr, "ERROR: Please select a mode to run this program in.\n");
+        fputs("ERROR: Please select a mode to run this program in.", stderr);
         return 1;
     }
 

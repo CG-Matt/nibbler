@@ -8,7 +8,7 @@
 #include "colors.hpp"
 #include "translations.hpp"
 #include "cpu.hpp"
-#include "mem_monitor.hpp"
+#include "memman.hpp"
 #include "string_parser.hpp"
 #include "defines.hpp"
 #include "graphics.hpp"
