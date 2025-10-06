@@ -1,3 +1,4 @@
 build
+fonts/*
 lib/libcpu.a
 lib/libraylib.a
