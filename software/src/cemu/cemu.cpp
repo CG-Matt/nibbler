@@ -100,7 +100,7 @@ static void DebugMode(CPU& cpu, byte* program_memory, size_t memory_size)
 
             case Command::RESET:
                 cpu.reset();
-                printf("CPU has been reset\n");
+                std::puts("CPU has been reset");
                 break;
 
             case Command::STATUS:
@@ -108,95 +108,95 @@ static void DebugMode(CPU& cpu, byte* program_memory, size_t memory_size)
                 break;
 
             case Command::LOAD_PROGRAM:
+            {
                 if(args.empty())
                 {
-                    std::printf("Please provide the name of the program binary to load.\n");
+                    std::puts("Please provide the name of the program binary to load.");
+                    break;
                 }
-                else
-                {
-                    std::string path = "programs/" + std::string(args.front()) + ".bin";
 
-                    try {
-                        ReadInBinaryFile(path, program_memory, memory_size);
-                    }
-                    catch(const std::runtime_error& e) {
-                        std::printf("Unable to open binary file: %s\n", path.c_str());
-                    }
+                std::string path = "../binaries/" + std::string(args.front()) + ".bin";
 
-                    std::printf("Program data loaded successfully\n");
+                try {
+                    ReadInBinaryFile(path, program_memory, memory_size);
                 }
-                break;
+                catch(const std::runtime_error& e) {
+                    std::printf("Unable to open binary file: %s\n", path.c_str());
+                }
+
+                std::puts("Program data loaded successfully");
+
+            } break;
 
             case Command::DISPLAY_MEMORY:
                 if(args.empty())
                 {
-                    std::printf("Please provide what you would like to show\n");
+                    std::puts("Please provide what you would like to show");
+                    break;
+                }
+
+                if(args.front() == "program")
+                {
+                    for(size_t i = 0; i < 0x100; i += 16)
+                    {
+                        std::printf("%02zX:", i);
+                        for(size_t j = 0; j < 16; j++)
+                        {
+                            std::printf(" %02X", program_memory[i+j]);
+                        }
+                        std::putchar('\n');
+                    }
+                }
+                else if(args.front() == "data")
+                {
+                    for(size_t i = 0; i < 0x100; i += 16)
+                    {
+                        std::printf("%02zX:", i);
+                        for(size_t j = 0; j < 16; j++)
+                        {
+                            if(j == 0b1110 || j == 0b1111)
+                                std::printf(" %X", MemoryHandler::getData()[j]);
+                            else
+                                std::printf(" %X", MemoryHandler::getData()[i+j]);
+                        }
+                        std::putchar('\n');
+                    }
                 }
                 else
                 {
-                    if(args.front() == "program")
-                    {
-                        for(size_t i = 0; i < 0x100; i += 16)
-                        {
-                            std::printf("%02zX:", i);
-                            for(size_t j = 0; j < 16; j++)
-                            {
-                                std::printf(" %02X", program_memory[i+j]);
-                            }
-                            std::printf("\n");
-                        }
-                    }
-                    else if(args.front() == "data")
-                    {
-                        for(size_t i = 0; i < 0x100; i += 16)
-                        {
-                            std::printf("%02zX:", i);
-                            for(size_t j = 0; j < 16; j++)
-                            {
-                                if(j == 0b1110 || j == 0b1111)
-                                    std::printf(" %X", MemoryHandler::getData()[j]);
-                                else
-                                    std::printf(" %X", MemoryHandler::getData()[i+j]);
-                            }
-                            std::printf("\n");
-                        }
-                    }
-                    else
-                    {
-                        std::printf("Unknown data to show '%.*s'\n", (int)args.front().length(), args.front().data());
-                    }
+                    std::printf("Unknown data to show '%.*s'\n", (int)args.front().length(), args.front().data());
                 }
                 break;
 
             case Command::STEP:
+            {
                 if(args.empty())
                 {
                     cpu.step();
                     std::printf("Stepped CPU\n");
+                    break;
                 }
-                else
+
+                int step_count = std::stoi(std::string(args.front()));
+                int step = step_count;
+
+                if(step_count < 0)
                 {
-                    int step_count = std::stoi(std::string(args.front()));
-                    int step = step_count;
-
-                    if(step_count < 0)
-                    {
-                        std::printf("ERROR: Must provided a positive number as step count.\n");
-                        break;
-                    }
-
-                    while(step)
-                    {
-                        step--;
-                        if(!cpu.step()) break;
-                    }
-
-                    if(!step)
-                        std::printf("Stepped CPU %i times.\n", step_count);
-                    else
-                        std::printf("Stepped CPU %i times before execution finished.\n", step_count - step);
+                    std::printf("ERROR: Must provided a positive number as step count.\n");
+                    break;
                 }
-                break;
+
+                while(step)
+                {
+                    step--;
+                    if(!cpu.step()) break;
+                }
+
+                if(!step)
+                    std::printf("Stepped CPU %i times.\n", step_count);
+                else
+                    std::printf("Stepped CPU %i times before execution finished.\n", step_count - step);
+            } break;
 
             case Command::RUN:
                 while(cpu.step());
@@ -223,7 +223,7 @@ int main(int argc, char** argv)
 
     if(cmdline_args.mode == Mode::INVALID)
     {
-        fputs("ERROR: Please select a mode to run this program in.", stderr);
+        std::fputs("ERROR: Please select a mode to run this program in.", stderr);
         return 1;
     }
 

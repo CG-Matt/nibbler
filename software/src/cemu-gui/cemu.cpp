@@ -1,7 +1,4 @@
-#include <fstream>
 #include <string>
-#include <sstream>
-#include <iomanip>
 #include <vector>
 #include <cstdlib>
 #include <raylib.h>
@@ -9,9 +6,9 @@
 #include "translations.hpp"
 #include "cpu.hpp"
 #include "memman.hpp"
-#include "string_parser.hpp"
 #include "defines.hpp"
 #include "graphics.hpp"
+#include "fileio.hpp"
 
 #define UI_FONT_SIZE 14
 
@@ -25,9 +22,11 @@ static std::string g_filename;
 
 // Status command will be removed as status will always show on screen
 // Display command will also be removed as it will be displayed on screen
-//
+// Make a 'help' menu that is on screen to let user know how to use the program
+// Add support for running the program at a specific speed
+// Add support for breakpoints
 
-void AwaitBinaryFile()
+static void AwaitBinaryFile()
 {
     const char* message = "Please drag and drop the binary file to execute";
 
@@ -56,26 +55,6 @@ void AwaitBinaryFile()
         }
         EndDrawing();
     }
-}
-
-void InvalidBinaryFile()
-{
-    const char* message = "Unable to load binary file to run";
-
-    while(!WindowShouldClose())
-    {
-        BeginDrawing();
-        {
-            // Draw Background
-            ClearBackground(DARK_OFF_BLACK);
-
-            // Draw Error Text
-            DrawText(message, (GetScreenWidth() - MeasureText(message, UI_FONT_SIZE * 2)) / 2, (GetScreenHeight() - GetFontDefault().baseSize) / 2, UI_FONT_SIZE * 2, OFF_WHITE);
-        }
-        EndDrawing();
-    }
-
-    CloseWindow();
 }
 
 int main(void)
@@ -111,20 +90,8 @@ int main(void)
     }
 
     // Open and read in binary to execute
-    std::ifstream program_file(g_filename, std::ios::binary);
-
-    if(!program_file)
-    {
-        InvalidBinaryFile();
-        std::printf("Unable to open program file '%s'\n", g_filename.c_str());
-        return 1;
-    }
-    else
-    {
-        program_file.read((char*)program_memory, sizeof(program_memory));
-        program_file.close();
-        std::printf("Program data loaded successfully\n");
-    }
+    ReadInBinaryFile(g_filename, program_memory, sizeof(program_memory));
+    std::puts("Program data loaded successfully");
 
     while(!WindowShouldClose())
     {
@@ -159,53 +126,6 @@ int main(void)
     }
 
     CloseWindow();
-
-    return 0;
-
-    // Switch to run mode in required
-    // if(cmdline_args.mode == Mode::RUN)
-    // {
-    //     return RunMode(processor, program_memory, sizeof(program_memory), cmdline_args.executable_name);
-    // }
-
-    std::printf("4-Bit CPU Emulator by CG-Matt\n");
-
-    // Setup command parser
-    CommandParser::setup();
-
-    std::string user_input;
-    Command command;
-    std::vector<std::string_view> args;
-
-    while(1)
-    {
-        switch(command)
-        {
-            case Command::HELP:
-                std::printf("Commands:\n");
-                // std::printf("    bp <name>               Load the program with called name.bin into memory.\n");
-                std::printf("    exit                    Exit this program.\n");
-                std::printf("    help                    Display this message.\n");
-                std::printf("    lp <name>               Load the program with called name.bin into memory.\n");
-                std::printf("    reset                   Restore the CPU to a known state.\n");
-                std::printf("    run                     Execute program until a breakpoint is hit or the program ends.\n");
-                std::printf("    show {data|program}     Show the data currently in data or program memory.\n");
-                std::printf("    status                  Display the state of the CPU on screen.\n");
-                std::printf("    step [<steps>]          Execute 1 instruction on the CPU or steps instructions if provided.\n");
-                break;
-
-            case Command::RUN:
-                while(processor.step());
-
-                // Print message to signal end of execution
-                std::printf("Execution of program finished.\n");
-                break;
-
-            case Command::BREAKPOINT:
-                std::printf("TODO: Implement breakpoint command");
-                break;
-        }
-    }
 
     return 0;
 }
