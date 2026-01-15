@@ -71,8 +71,8 @@ $(BLD_DIR)/mem-edit: $(SRC_MEM_EDIT) $(HEADERS) $(OBJ_COMMON) | $(BLD_DIR)
 $(BLD_DIR)/masm: $(SRC_MASM) $(HEADERS) $(INC_MASM) | $(BLD_DIR)
 	$(CC) $(CFLAGS) -o $@ $(SRC_MASM)
 
-$(BLD_DIR)/test: $(SRC_TEST) $(HEADERS) | $(BLD_DIR)
-	$(CC) $(CFLAGS) -o $@ $(SRC_TEST) -lgtest -lgtest_main
+$(BLD_DIR)/test: $(SRC_TEST) $(OBJ_CEMU_COMMON) $(HEADERS) cpu | $(BLD_DIR)
+	$(CC) $(CFLAGS) -o $@ $(SRC_TEST) $(OBJ_CEMU_COMMON) -lgtest -lgtest_main -lcpu
 
 # Build target for the build directory
 $(BLD_DIR):
